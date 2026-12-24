@@ -133,7 +133,7 @@ The server MUST communicate over stdio only.
 The `initialize` response MUST include these server instructions:
 
 ```
-Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, or unwanted additions. Use `revise_rewrite` with specific factual feedback and repeat until no factual issues remain. Provide only factual guidance: identify each detail, meaning, or required term that is missing, incorrect, or added. Do not provide stylistic guidance, such as preferences about word choice, tone, voice, sentence structure, or closeness to the original wording. Stylistic decisions belong to the rewriting agent.
+Rewrite prose using Squiggly through an iterative process with a rewriting agent. The `start_rewrite` tool produces an initial draft rather than a final result. Compare each draft to your original text and your intent to identify missing details, altered meaning, or unwanted additions. Use `revise_rewrite` to provide factual feedback and repeat the process until no factual issues remain. Provide only factual guidance by identifying details, meaning, or required terms that are missing, incorrect, or added. Do not provide stylistic guidance—such as preferences for word choice, tone, voice, sentence structure, or closeness to the original wording—as these aspects are managed by the rewriting agent.
 ```
 
 ### 4.2. Tool: `start_rewrite`
@@ -148,7 +148,7 @@ Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A 
 The `instructions` parameter MUST be described to MCP clients as:
 
 ```
-Optional factual context for this rewrite, such as the intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance.
+Optional factual context, such as intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance.
 ```
 
 **Behavior:**
@@ -163,7 +163,7 @@ Optional factual context for this rewrite, such as the intended audience or requ
 
    ```
    session_id: <public_id>
-   Compare this draft with the original text and call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance.
+   Compare this draft with the original text. Call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance.
 
    <contents of CURRENT.txt>
    ```
@@ -261,11 +261,11 @@ Rewrite the text for clarity and concision. Preserve the meaning, tone, and tech
 </comparison>
 </example>
 
-Feedback and session instructions may mix factual and stylistic guidance. Triage each point before editing:
+Feedback and session instructions may combine factual and stylistic guidance. Triage each point before editing:
 
-- Factual guidance concerns missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
-- Stylistic guidance concerns word choice, tone, voice, sentence structure, or closeness to the original wording. Be skeptical of stylistic guidance. Apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
-- If a point mixes both, correct the facts and decide the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is needed to preserve the meaning.
+- Factual guidance covers missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
+- Stylistic guidance covers word choice, tone, voice, sentence structure, or fidelity to the original wording. Be skeptical of stylistic guidance; apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
+- If a point combines both, correct the facts and determine the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is necessary to preserve the meaning.
 ```
 
 The session's system prompt is stored in `sessions.system_prompt` when the session is created and MUST be used for every revision of the session, so later edits to the config's `system_prompt` do not affect existing sessions. The platform, base URL, API key, model, `max_steps`, and `request_timeout_seconds` MUST come from the config loaded at startup.

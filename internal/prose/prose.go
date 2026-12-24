@@ -11,18 +11,18 @@ const (
 	OlderThanFlagDescription = "sessions inactive for longer than this duration are deleted (e.g., 30d, 12h, 90m)"
 )
 
-const ServerInstructions = "Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, or unwanted additions. Use `revise_rewrite` with specific factual feedback and repeat until no factual issues remain. Provide only factual guidance: identify each detail, meaning, or required term that is missing, incorrect, or added. Do not provide stylistic guidance, such as preferences about word choice, tone, voice, sentence structure, or closeness to the original wording. Stylistic decisions belong to the rewriting agent."
+const ServerInstructions = "Rewrite prose using Squiggly through an iterative process with a rewriting agent. The `start_rewrite` tool produces an initial draft rather than a final result. Compare each draft to your original text and your intent to identify missing details, altered meaning, or unwanted additions. Use `revise_rewrite` to provide factual feedback and repeat the process until no factual issues remain. Provide only factual guidance by identifying details, meaning, or required terms that are missing, incorrect, or added. Do not provide stylistic guidance—such as preferences for word choice, tone, voice, sentence structure, or closeness to the original wording—as these aspects are managed by the rewriting agent."
 
-const ReviewReminder = "Compare this draft with the original text and call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance."
+const ReviewReminder = "Compare this draft with the original text. Call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance."
 
 const (
-	StartRewriteDescription             = "Start a rewriting session. The text is rewritten by an LLM agent into an initial draft, not a final result. The result begins with a session_id line and a review reminder line, followed by a blank line and the draft. Review the draft against the original text, and pass the session_id to revise_rewrite with factual feedback until no factual issues remain. When the run fails, the error message also begins with a session_id line, and the session may still be revised."
+	StartRewriteDescription             = "Start a rewriting session. An LLM agent produces an initial draft, not a final result. The result begins with a session_id line and a review reminder line, followed by a blank line and the draft. Review the draft against the original text and provide factual feedback to revise_rewrite using the session_id until all factual issues are resolved. If the run fails, the error message also begins with a session_id line, and the session can still be revised."
 	StartRewriteTextDescription         = "Text to rewrite."
-	StartRewriteInstructionsDescription = "Optional factual context for this rewrite, such as the intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance."
+	StartRewriteInstructionsDescription = "Optional factual context, such as intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance."
 
-	ReviseRewriteDescription          = "Revise the rewrite of an existing session with factual feedback. The result contains only the revised text."
+	ReviseRewriteDescription          = "Revise the rewrite of an existing session using factual feedback. The result contains only the revised text."
 	ReviseRewriteSessionIDDescription = "Session ID returned by start_rewrite."
-	ReviseRewriteFeedbackDescription  = "Factual feedback on the current rewrite, such as missing details, altered meaning, or unwanted additions. Do not include stylistic guidance."
+	ReviseRewriteFeedbackDescription  = "Factual feedback on the current rewrite includes missing details, altered meaning, or unwanted additions. Exclude stylistic guidance."
 )
 
 const (
@@ -61,11 +61,11 @@ const DefaultSystemPrompt = `Rewrite the text for clarity and concision. Preserv
 </comparison>
 </example>
 
-Feedback and session instructions may mix factual and stylistic guidance. Triage each point before editing:
+Feedback and session instructions may combine factual and stylistic guidance. Triage each point before editing:
 
-- Factual guidance concerns missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
-- Stylistic guidance concerns word choice, tone, voice, sentence structure, or closeness to the original wording. Be skeptical of stylistic guidance. Apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
-- If a point mixes both, correct the facts and decide the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is needed to preserve the meaning.
+- Factual guidance covers missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
+- Stylistic guidance covers word choice, tone, voice, sentence structure, or fidelity to the original wording. Be skeptical of stylistic guidance; apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
+- If a point combines both, correct the facts and determine the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is necessary to preserve the meaning.
 `
 
 const (
