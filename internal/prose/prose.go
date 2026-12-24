@@ -60,6 +60,12 @@ const DefaultSystemPrompt = `Rewrite the text for clarity and concision. Preserv
 - GOOD: ... before it is settled by the bank
 </comparison>
 </example>
+
+Feedback and session instructions may mix factual and stylistic guidance. Triage each point before editing:
+
+- Factual guidance concerns missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
+- Stylistic guidance concerns word choice, tone, voice, sentence structure, or closeness to the original wording. Be skeptical of stylistic guidance. Apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
+- If a point mixes both, correct the facts and decide the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is needed to preserve the meaning.
 `
 
 const (

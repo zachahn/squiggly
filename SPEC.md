@@ -260,6 +260,12 @@ Rewrite the text for clarity and concision. Preserve the meaning, tone, and tech
 - GOOD: ... before it is settled by the bank
 </comparison>
 </example>
+
+Feedback and session instructions may mix factual and stylistic guidance. Triage each point before editing:
+
+- Factual guidance concerns missing details, altered meaning, incorrect terminology, or unwanted additions. Apply factual guidance.
+- Stylistic guidance concerns word choice, tone, voice, sentence structure, or closeness to the original wording. Be skeptical of stylistic guidance. Apply a stylistic point only if the change clearly improves clarity and follows the rules above; otherwise, ignore the point.
+- If a point mixes both, correct the facts and decide the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is needed to preserve the meaning.
 ```
 
 The session's system prompt is stored in `sessions.system_prompt` when the session is created and MUST be used for every revision of the session, so later edits to the config's `system_prompt` do not affect existing sessions. The platform, base URL, API key, model, `max_steps`, and `request_timeout_seconds` MUST come from the config loaded at startup.
