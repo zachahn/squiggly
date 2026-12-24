@@ -4,6 +4,7 @@ const Usage = `Usage:
   squiggly init                            Interactively create or update the config file.
   squiggly mcp                             Run the MCP server over stdio.
   squiggly prune --older-than <duration>   Delete sessions inactive for longer than the specified duration.
+  squiggly update-prompt                   Write the current default system prompt to the config file.
 `
 
 const (

@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/zachahn/squiggly/internal/config"
-	"github.com/zachahn/squiggly/internal/prose"
 )
 
 func runInit(t *testing.T, path, input string) (string, error) {
@@ -60,9 +59,13 @@ func TestNewConfigWithModelPickList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := config.Config{Platform: "openai-compatible", BaseURL: srv.URL + "/v1", APIKey: "sk-test", Model: "beta", MaxSteps: 25, RequestTimeoutSeconds: 600, SystemPrompt: prose.DefaultSystemPrompt}
+	want := config.Config{Platform: "openai-compatible", BaseURL: srv.URL + "/v1", APIKey: "sk-test", Model: "beta", MaxSteps: 25, RequestTimeoutSeconds: 600}
 	if *cfg != want {
 		t.Fatalf("cfg = %+v", cfg)
+	}
+	data, _ := os.ReadFile(path)
+	if strings.Contains(string(data), "system_prompt") {
+		t.Errorf("system_prompt written to a new config:\n%s", data)
 	}
 }
 
@@ -166,7 +169,7 @@ func TestUnparseableExistingConfigUsesDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.SystemPrompt != prose.DefaultSystemPrompt || cfg.MaxSteps != 25 || cfg.RequestTimeoutSeconds != 600 {
+	if cfg.SystemPrompt != "" || cfg.MaxSteps != 25 || cfg.RequestTimeoutSeconds != 600 {
 		t.Fatalf("cfg = %+v", cfg)
 	}
 }

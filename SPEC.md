@@ -23,6 +23,7 @@ The program MUST be built with:
 | `squiggly init` | Interactively create or update the config file. |
 | `squiggly mcp` | Run the MCP server over stdio. |
 | `squiggly prune --older-than <duration>` | Delete sessions inactive for longer than a given age, together with their request logs. |
+| `squiggly update-prompt` | Write the current default system prompt to the config file. |
 
 ### 1.2. Supported Platforms
 
@@ -50,7 +51,7 @@ The config file MUST be TOML with the following keys:
 | `base_url` | string | yes | API root. See Section 2.3. |
 | `api_key` | string | no | Plaintext API key. Used only by `openai-compatible`. MAY be empty. |
 | `model` | string | yes | Model identifier sent to the platform. |
-| `system_prompt` | string | yes | Rewriting instructions. See Section 5.1. |
+| `system_prompt` | string | no | Rewriting instructions. When absent, empty, or whitespace-only, the default in Section 5.1 is used. |
 | `max_steps` | integer | no | Maximum agent steps per run. MUST be at least 1. Defaults to 25 when absent. |
 | `request_timeout_seconds` | integer | no | Timeout for each model request, in seconds. MUST be at least 1. Defaults to 600 when absent. |
 
@@ -116,7 +117,7 @@ When the request fails or returns no models, the reason MUST be printed and the 
 
 ### 3.5. Writing
 
-After all prompts are answered, the config file MUST be written as described in Section 2. For a new config, `system_prompt` MUST be set to the default in Section 5.1, `max_steps` MUST be set to 25, and `request_timeout_seconds` MUST be set to 600. The path of the written file MUST be printed.
+After all prompts are answered, the config file MUST be written as described in Section 2. For a new config, `system_prompt` MUST be omitted so that the default in Section 5.1 is used, `max_steps` MUST be set to 25, and `request_timeout_seconds` MUST be set to 600. The path of the written file MUST be printed.
 
 ## 4. `squiggly mcp`
 
@@ -124,7 +125,7 @@ After all prompts are answered, the config file MUST be written as described in 
 
 The config MUST be read once at startup and MUST NOT be read again during the life of the process. Edits to the config file take effect only after the server is restarted.
 
-When the config file is missing or invalid (unparseable, unknown `platform`, empty `base_url`, empty `model`, empty `system_prompt`, `max_steps` below 1, or `request_timeout_seconds` below 1), the process MUST exit with a non-zero status and an error message on stderr that suggests running `squiggly init`.
+When the config file is missing or invalid (unparseable, unknown `platform`, empty `base_url`, empty `model`, `max_steps` below 1, or `request_timeout_seconds` below 1), the process MUST exit with a non-zero status and an error message on stderr that suggests running `squiggly init`.
 
 After the config is loaded, the database MUST be opened and migrated as described in Section 6. When the database cannot be opened or migrated, the process MUST exit with a non-zero status and an error message on stderr.
 
@@ -155,7 +156,7 @@ Optional factual context, such as intended audience or required terminology, is 
 
 1. Parameters are validated. A call that fails validation is rejected and recorded as described in Section 9.2.
 2. In one transaction:
-   - A session row is inserted with a new public ID (Section 6.3), `system_prompt` set to the config's `system_prompt`, `instructions` set to the `instructions` parameter (empty when absent), and `version` set to 0.
+   - A session row is inserted with a new public ID (Section 6.3), `system_prompt` set to the config's `system_prompt` or the default in Section 5.1, `instructions` set to the `instructions` parameter (empty when absent), and `version` set to 0.
    - `ORIGINAL.txt` is inserted with `writable` set to 0, and `CURRENT.txt` is inserted with `writable` set to 1. Each file is given one version with content `text` and a NULL `request_id`.
    - The request row is inserted with status `running` (Section 9.3).
 3. An agent run is performed (Section 5) with the first user message `Rewrite CURRENT.txt.`
@@ -243,7 +244,7 @@ The built-in preamble is fixed in the binary and MUST state that:
 - All text replies are dropped. Only the contents of `CURRENT.txt` are returned.
 - The run ends when a reply is given without a tool call.
 
-The default `system_prompt` written by `squiggly init` MUST be:
+The default system prompt is built into the binary and MUST be:
 
 ```
 Rewrite the text for clarity and concision. Preserve the meaning, tone, and technical details. Do not add new information or imagine scenarios; restate factually.
@@ -268,7 +269,7 @@ Feedback and session instructions may combine factual and stylistic guidance. Tr
 - If a point combines both, correct the facts and determine the wording independently. Suggested wording is an example, not a requirement, unless exact terminology is necessary to preserve the meaning.
 ```
 
-The session's system prompt is stored in `sessions.system_prompt` when the session is created and MUST be used for every revision of the session, so later edits to the config's `system_prompt` do not affect existing sessions. The platform, base URL, API key, model, `max_steps`, and `request_timeout_seconds` MUST come from the config loaded at startup.
+The session's system prompt is stored in `sessions.system_prompt` when the session is created and MUST be used for every revision of the session, so later changes to the config's `system_prompt` or to the default do not affect existing sessions. The platform, base URL, API key, model, `max_steps`, and `request_timeout_seconds` MUST come from the config loaded at startup.
 
 ### 5.2. Conversation State
 
@@ -549,3 +550,13 @@ LEFT JOIN requests r ON r.id = v.request_id
 WHERE s.public_id = ? AND f.name = 'CURRENT.txt'
 ORDER BY v.id;
 ```
+
+## 10. `squiggly update-prompt`
+
+The command MUST set `system_prompt` in the config file to the default in Section 5.1. No arguments are accepted. All other config values MUST be preserved, and the file MUST be written as described in Section 2.
+
+- When the config file is missing or invalid, the command MUST exit with a non-zero status and an error message that suggests running `squiggly init`.
+- When `system_prompt` already matches the default, the file MUST be left unchanged.
+- When a different `system_prompt` is present, the user MUST be asked to confirm the replacement. When the user declines, the command MUST exit with status 0 and the file MUST be left unchanged. When stdin is not a terminal, the command MUST exit with a non-zero status and the file MUST be left unchanged.
+
+After the file is written, the path MUST be printed. A config with a written `system_prompt` no longer follows later changes to the default. Removing `system_prompt` from the config restores that behavior.

@@ -69,12 +69,33 @@ func TestParseDefaultsMaxStepsAndRequestTimeout(t *testing.T) {
 	}
 }
 
+func TestSystemPromptFallsBackToDefault(t *testing.T) {
+	base := "platform = \"ollama\"\nbase_url = \"u\"\nmodel = \"m\"\n"
+	cases := map[string]string{
+		"":                             prose.DefaultSystemPrompt,
+		"system_prompt = \"\"\n":       prose.DefaultSystemPrompt,
+		"system_prompt = \" \"\n":      prose.DefaultSystemPrompt,
+		"system_prompt = \"custom\"\n": "custom",
+	}
+	for line, want := range cases {
+		cfg, err := Parse([]byte(base + line))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cfg.Validate(); err != nil {
+			t.Errorf("%q: %v", line, err)
+		}
+		if got := cfg.SystemPromptOrDefault(); got != want {
+			t.Errorf("%q: got %q", line, got)
+		}
+	}
+}
+
 func TestValidate(t *testing.T) {
 	cases := map[string]string{
 		"platform":                "platform = \"other\"\nbase_url = \"u\"\nmodel = \"m\"\nsystem_prompt = \"p\"\n",
 		"base_url":                "platform = \"ollama\"\nmodel = \"m\"\nsystem_prompt = \"p\"\n",
 		"model":                   "platform = \"ollama\"\nbase_url = \"u\"\nsystem_prompt = \"p\"\n",
-		"system_prompt":           "platform = \"ollama\"\nbase_url = \"u\"\nmodel = \"m\"\n",
 		"max_steps":               "platform = \"ollama\"\nbase_url = \"u\"\nmodel = \"m\"\nsystem_prompt = \"p\"\nmax_steps = 0\n",
 		"request_timeout_seconds": "platform = \"ollama\"\nbase_url = \"u\"\nmodel = \"m\"\nsystem_prompt = \"p\"\nrequest_timeout_seconds = 0\n",
 	}

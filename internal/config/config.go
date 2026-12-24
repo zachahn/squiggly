@@ -5,9 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/pelletier/go-toml/v2"
+
+	"github.com/zachahn/squiggly/internal/prose"
 )
 
 const (
@@ -28,7 +31,7 @@ type Config struct {
 	Model                 string `toml:"model"`
 	MaxSteps              int    `toml:"max_steps"`
 	RequestTimeoutSeconds int    `toml:"request_timeout_seconds"`
-	SystemPrompt          string `toml:"system_prompt,multiline"`
+	SystemPrompt          string `toml:"system_prompt,multiline,omitempty"`
 }
 
 type fileConfig struct {
@@ -103,9 +106,6 @@ func (c *Config) Validate() error {
 	if c.Model == "" {
 		problems = append(problems, errors.New("model is empty"))
 	}
-	if c.SystemPrompt == "" {
-		problems = append(problems, errors.New("system_prompt is empty"))
-	}
 	if c.MaxSteps < 1 {
 		problems = append(problems, fmt.Errorf("max_steps is %d but must be at least 1", c.MaxSteps))
 	}
@@ -113,6 +113,17 @@ func (c *Config) Validate() error {
 		problems = append(problems, fmt.Errorf("request_timeout_seconds is %d but must be at least 1", c.RequestTimeoutSeconds))
 	}
 	return errors.Join(problems...)
+}
+
+func (c *Config) HasCustomSystemPrompt() bool {
+	return strings.TrimSpace(c.SystemPrompt) != ""
+}
+
+func (c *Config) SystemPromptOrDefault() string {
+	if c.HasCustomSystemPrompt() {
+		return c.SystemPrompt
+	}
+	return prose.DefaultSystemPrompt
 }
 
 func (c *Config) RequestTimeout() time.Duration {

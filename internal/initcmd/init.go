@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"github.com/zachahn/squiggly/internal/config"
-	"github.com/zachahn/squiggly/internal/prose"
 )
 
 var ErrNotTerminal = errors.New("squiggly init is interactive and requires stdin to be a terminal")
@@ -202,16 +201,13 @@ func Run(ctx context.Context, opts Options) error {
 	}
 
 	cfg := &config.Config{
-		SystemPrompt:          prose.DefaultSystemPrompt,
 		MaxSteps:              config.DefaultMaxSteps,
 		RequestTimeoutSeconds: config.DefaultRequestTimeoutSeconds,
 	}
 	previous := &config.Config{}
 	if existing != nil {
 		previous = existing
-		if existing.SystemPrompt != "" {
-			cfg.SystemPrompt = existing.SystemPrompt
-		}
+		cfg.SystemPrompt = existing.SystemPrompt
 		if existing.MaxSteps >= 1 {
 			cfg.MaxSteps = existing.MaxSteps
 		}
