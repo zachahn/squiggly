@@ -133,7 +133,7 @@ The server MUST communicate over stdio only.
 The `initialize` response MUST include these server instructions:
 
 ```
-Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, incorrect tone, or unwanted additions. Use `revise_rewrite` with specific feedback and repeat until the draft is satisfactory. Accept a draft without revision only if no issues remain.
+Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, or unwanted additions. Use `revise_rewrite` with specific factual feedback and repeat until no factual issues remain. Provide only factual guidance: identify each detail, meaning, or required term that is missing, incorrect, or added. Do not provide stylistic guidance, such as preferences about word choice, tone, voice, sentence structure, or closeness to the original wording. Stylistic decisions belong to the rewriting agent.
 ```
 
 ### 4.2. Tool: `start_rewrite`
@@ -148,7 +148,7 @@ Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A 
 The `instructions` parameter MUST be described to MCP clients as:
 
 ```
-Optional instructions for this rewrite, such as intended audience, target length, or required terminology, are applied to the initial draft and all session revisions.
+Optional factual context for this rewrite, such as the intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance.
 ```
 
 **Behavior:**
@@ -163,7 +163,7 @@ Optional instructions for this rewrite, such as intended audience, target length
 
    ```
    session_id: <public_id>
-   Compare this draft with the original text and call revise_rewrite with specific feedback until the draft is satisfactory.
+   Compare this draft with the original text and call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance.
 
    <contents of CURRENT.txt>
    ```

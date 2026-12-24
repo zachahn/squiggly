@@ -11,18 +11,18 @@ const (
 	OlderThanFlagDescription = "sessions inactive for longer than this duration are deleted (e.g., 30d, 12h, 90m)"
 )
 
-const ServerInstructions = "Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, incorrect tone, or unwanted additions. Use `revise_rewrite` with specific feedback and repeat until the draft is satisfactory. Accept a draft without revision only if no issues remain."
+const ServerInstructions = "Rewrite prose using Squiggly through a back-and-forth with a rewriting agent. A single `start_rewrite` call produces an initial draft, not a final result. Compare each draft to your original text and your intent for missing details, altered meaning, or unwanted additions. Use `revise_rewrite` with specific factual feedback and repeat until no factual issues remain. Provide only factual guidance: identify each detail, meaning, or required term that is missing, incorrect, or added. Do not provide stylistic guidance, such as preferences about word choice, tone, voice, sentence structure, or closeness to the original wording. Stylistic decisions belong to the rewriting agent."
 
-const ReviewReminder = "Compare this draft with the original text and call revise_rewrite with specific feedback until the draft is satisfactory."
+const ReviewReminder = "Compare this draft with the original text and call revise_rewrite with specific factual feedback until no factual issues remain. Do not provide stylistic guidance."
 
 const (
-	StartRewriteDescription             = "Start a rewriting session. The text is rewritten by an LLM agent into an initial draft, not a final result. The result begins with a session_id line and a review reminder line, followed by a blank line and the draft. Review the draft against the original text, and pass the session_id to revise_rewrite with feedback until the draft is right. When the run fails, the error message also begins with a session_id line, and the session may still be revised."
+	StartRewriteDescription             = "Start a rewriting session. The text is rewritten by an LLM agent into an initial draft, not a final result. The result begins with a session_id line and a review reminder line, followed by a blank line and the draft. Review the draft against the original text, and pass the session_id to revise_rewrite with factual feedback until no factual issues remain. When the run fails, the error message also begins with a session_id line, and the session may still be revised."
 	StartRewriteTextDescription         = "Text to rewrite."
-	StartRewriteInstructionsDescription = "Optional instructions for this rewrite, such as intended audience, target length, or required terminology, are applied to the initial draft and all session revisions."
+	StartRewriteInstructionsDescription = "Optional factual context for this rewrite, such as the intended audience or required terminology, is applied to the initial draft and all session revisions. Do not include stylistic guidance."
 
-	ReviseRewriteDescription          = "Revise the rewrite of an existing session with feedback. The result contains only the revised text."
+	ReviseRewriteDescription          = "Revise the rewrite of an existing session with factual feedback. The result contains only the revised text."
 	ReviseRewriteSessionIDDescription = "Session ID returned by start_rewrite."
-	ReviseRewriteFeedbackDescription  = "Feedback on the current rewrite."
+	ReviseRewriteFeedbackDescription  = "Factual feedback on the current rewrite, such as missing details, altered meaning, or unwanted additions. Do not include stylistic guidance."
 )
 
 const (
