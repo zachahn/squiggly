@@ -12,7 +12,7 @@ import (
 	"github.com/zachahn/squiggly/internal/prose"
 )
 
-func TestUpdatePrompt(t *testing.T) {
+func TestConfigurePrompt(t *testing.T) {
 	cases := map[string]struct {
 		prompt     string
 		input      string
@@ -35,7 +35,7 @@ func TestUpdatePrompt(t *testing.T) {
 				t.Fatal(err)
 			}
 			var out bytes.Buffer
-			err := UpdatePrompt(Options{In: strings.NewReader(tc.input), Out: &out, IsTerminal: tc.isTerminal, Path: path})
+			err := ConfigurePrompt(Options{In: strings.NewReader(tc.input), Out: &out, IsTerminal: tc.isTerminal, Path: path})
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("err = %v", err)
 			}
@@ -54,8 +54,8 @@ func TestUpdatePrompt(t *testing.T) {
 	}
 }
 
-func TestUpdatePromptWithoutConfigSuggestsInit(t *testing.T) {
-	err := UpdatePrompt(Options{In: strings.NewReader(""), Out: &bytes.Buffer{}, Path: filepath.Join(t.TempDir(), "config.toml")})
+func TestConfigurePromptWithoutConfigSuggestsInit(t *testing.T) {
+	err := ConfigurePrompt(Options{In: strings.NewReader(""), Out: &bytes.Buffer{}, Path: filepath.Join(t.TempDir(), "config.toml")})
 	if !errors.Is(err, os.ErrNotExist) || !strings.Contains(err.Error(), "squiggly init") {
 		t.Fatalf("err = %v", err)
 	}

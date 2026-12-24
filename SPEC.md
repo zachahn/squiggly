@@ -23,7 +23,7 @@ The program MUST be built with:
 | `squiggly init` | Interactively create or update the config file. |
 | `squiggly mcp` | Run the MCP server over stdio. |
 | `squiggly prune --older-than <duration>` | Delete sessions inactive for longer than a given age, together with their request logs. |
-| `squiggly update-prompt` | Write the current default system prompt to the config file. |
+| `squiggly configure-prompt` | Write the current default system prompt to the config file. |
 
 ### 1.2. Supported Platforms
 
@@ -551,7 +551,7 @@ WHERE s.public_id = ? AND f.name = 'CURRENT.txt'
 ORDER BY v.id;
 ```
 
-## 10. `squiggly update-prompt`
+## 10. `squiggly configure-prompt`
 
 The command MUST set `system_prompt` in the config file to the default in Section 5.1. No arguments are accepted. All other config values MUST be preserved, and the file MUST be written as described in Section 2.
 

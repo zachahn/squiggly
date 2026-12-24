@@ -11,7 +11,7 @@ import (
 
 var ErrReplacementNeedsTerminal = errors.New("the config contains a different system_prompt; replacing it requires confirmation, so stdin must be a terminal")
 
-func UpdatePrompt(opts Options) error {
+func ConfigurePrompt(opts Options) error {
 	cfg, err := config.Load(opts.Path)
 	if err != nil {
 		return fmt.Errorf("%w\nRun `squiggly init` to create a valid config file.", err)

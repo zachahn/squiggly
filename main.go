@@ -37,8 +37,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runMCP(args[1:], stderr)
 	case "prune":
 		return runPrune(args[1:], stdout, stderr)
-	case "update-prompt":
-		return runUpdatePrompt(args[1:], stdout, stderr)
+	case "configure-prompt":
+		return runConfigurePrompt(args[1:], stdout, stderr)
 	case "-h", "--help", "help":
 		fmt.Fprint(stdout, prose.Usage)
 		return 0
@@ -75,24 +75,24 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func runUpdatePrompt(args []string, stdout, stderr io.Writer) int {
+func runConfigurePrompt(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
-		fmt.Fprintf(stderr, "squiggly update-prompt: unexpected arguments\n")
+		fmt.Fprintf(stderr, "squiggly configure-prompt: unexpected arguments\n")
 		return 2
 	}
 	path, err := config.Path()
 	if err != nil {
-		fmt.Fprintf(stderr, "squiggly update-prompt: %v\n", err)
+		fmt.Fprintf(stderr, "squiggly configure-prompt: %v\n", err)
 		return 1
 	}
-	err = initcmd.UpdatePrompt(initcmd.Options{
+	err = initcmd.ConfigurePrompt(initcmd.Options{
 		In:         os.Stdin,
 		Out:        stdout,
 		IsTerminal: term.IsTerminal(int(os.Stdin.Fd())),
 		Path:       path,
 	})
 	if err != nil {
-		fmt.Fprintf(stderr, "squiggly update-prompt: %v\n", err)
+		fmt.Fprintf(stderr, "squiggly configure-prompt: %v\n", err)
 		return 1
 	}
 	return 0
